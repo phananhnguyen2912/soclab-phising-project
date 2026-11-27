@@ -1,17 +1,33 @@
-# Evidence Checklist
+# Evidence Index and Remaining Checklist
 
-No screenshots have been supplied yet. The main report currently distinguishes author-reported work from independently supported outcomes. Proposed filenames below are placeholders for future uploads, not existing images.
+Four original screenshots were recovered from user attachments in the earlier chat, “Thiết lập GoPhish cho lab.” They were visually reviewed and copied without modification. The English and Vietnamese reports embed these images with captions. Evidence supports only the visible state at capture time.
 
-## Core Screenshots
+## Included Screenshots
+
+| ID | Screenshot | What it supports | Limitation |
+|---|---|---|---|
+| E01 | [AD test users](01-ad-test-users.png) | Ten enabled AD accounts, labuser01 through labuser10 | The mail attribute is blank; account presence does not prove mailbox provisioning |
+| E02 | [Roundcube mail test](02-roundcube-mail-test.png) | A message from labuser02 to labuser01, dated November 26, 2026 | Prerequisite test, not the phishing campaign |
+| E04 | [Campaign dashboard](04-campaign-results.png) | SOC-ZIP-All-10: 10 sent; 0 tracked opens, clicks, submissions, or reports | Does not prove inbox placement for all ten recipients or absence of manual message viewing |
+| E05 | [Received email and downloads](05-received-email-and-downloads.png) | labuser02 views the HR-themed email and has ZIP download entries | Does not prove extraction, execution, or callback |
+
+### Source Attachment Mapping
+
+| Repository file | Original attachment basename |
+|---|---|
+| `01-ad-test-users.png` | `codex-clipboard-a143bf85-c5b4-450b-babb-b0f885175f1a.png` |
+| `02-roundcube-mail-test.png` | `codex-clipboard-daf3398e-fcc8-4dcc-aa6c-9a8974705bb0.png` |
+| `04-campaign-results.png` | `codex-clipboard-54e3ea2b-0a6d-4d71-b3e5-6c8962eae714.png` |
+| `05-received-email-and-downloads.png` | `codex-clipboard-b029c893-251d-4be3-acea-8a50f820c71e.png` |
+
+The received attachment is displayed as `hopdong1.zip`, while the initial written description used `TaiLieuLab.zip`. Artifact identity and contents have not been verified. Three browser download entries are not three distinct recipients. Dashboard and Windows clock times differ, so timestamps are not treated as a normalized investigation timeline.
+
+## Remaining Core Screenshots
 
 | ID | Proposed filename | Capture | What it supports |
 |---|---|---|---|
-| E01 | `01-ad-test-users.png` | Active Directory Users and Computers showing all ten lab users | Test-account creation |
-| E02 | `02-gophish-recipients.png` | Gophish recipient group showing ten lab email addresses | Campaign target scope |
+| R01 | `gophish-recipients.png` | Saved Gophish recipient group showing ten lab email addresses | Exact campaign target list |
 | E03 | `03-email-template.png` | The original Vietnamese HR template and attachment reference | Message used in the exercise |
-| E04 | `04-campaign-results.png` | Campaign overview and event timeline; include timestamps and visible status labels | Gophish-reported delivery/tracking results |
-| E05 | `05-received-email.png` | The received email and its ZIP attachment in the lab mailbox | Recipient-side message and attachment presence |
-| E06 | `06-downloaded-archive.png` | Downloaded `TaiLieuLab.zip` on the recipient system | Archive present on the recipient system |
 | E07 | `07-extracted-contents.png` | Extracted folder with file extensions visible | Archive contents and the identity of the file opened |
 
 Static screenshots of the ZIP or extracted folder support file presence. They do not independently prove that a file was opened or that a payload executed.
@@ -29,7 +45,7 @@ Do not assume these events or sessions exist. If they were not collected, retain
 
 ## Upload Notes
 
-- Send the core images first; identify each by E01–E07 or a short description.
+- Send the remaining core images first: recipient list, saved template, and extracted contents.
 - Preserve timestamps, status labels, file extensions, and lab host identifiers where useful for correlation.
 - Redact passwords, tokens, private keys, and real personal data before publication.
 - Upload screenshots or sanitized logs, not the payload or the ZIP containing it.

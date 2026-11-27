@@ -19,14 +19,14 @@ This repository documents the subsequent email exercise. The earlier lab's authe
 
 | Component | Role in this exercise | Documentation status |
 |---|---|---|
-| Windows Server / Active Directory | Ten employee test accounts were created using Active Directory | Reported complete; screenshot pending |
-| Ten lab mailboxes | Email recipients representing the ten test employees | Reported in use; mailbox provisioning and AD integration are not yet documented |
+| Windows Server / Active Directory | Ten employee test accounts were created using Active Directory | Screenshot confirms ten enabled accounts |
+| Ten lab mailboxes | Email recipients representing the ten test employees | Independent mailboxes documented in the earlier setup chat; Roundcube mail exchange shown below |
 | Kali Linux VM | Lab environment used with Empire and Gophish | Reported in use; environment screenshot pending |
 | Empire | Used to prepare a payload-containing file for the controlled exercise | Reported complete; execution outcome not yet verified |
-| Gophish | Sent the simulated HR email campaign to ten lab email addresses | Reported complete; campaign evidence pending |
-| Recipient system | Used to receive the email, download the ZIP, extract it, and open a file | One test user interaction reported; endpoint evidence pending |
+| Gophish | Sent the simulated HR email campaign to ten lab email addresses | Dashboard shows Email Sent: 10 |
+| Recipient system | Used to receive the email, download the ZIP, extract it, and open a file | Receipt and download supported for labuser02; extraction and file opening remain author-reported |
 
-The initial repository description mentions independent mailboxes and Roundcube webmail. Their configuration and the current VM topology still need supporting evidence, so this report does not assume that the mailboxes authenticate through Active Directory.
+The earlier setup chat documents three VMs: Windows Server for AD, Kali for Postfix/Dovecot, Roundcube and Gophish, and a Windows client for mailbox interaction. Mailbox accounts were managed separately on Kali; this report does not claim AD-integrated mailbox authentication. The previous AD project's IP table should not be treated as the current email lab's address plan.
 
 ## Work Completed
 
@@ -34,11 +34,21 @@ The initial repository description mentions independent mailboxes and Roundcube 
 
 I created ten `labuser` accounts on Windows Server using Active Directory. These accounts represent employees in the simulated company. Ten corresponding employee email addresses were used as the campaign recipient group.
 
-**Evidence requested:** Active Directory Users and Computers showing all ten accounts, and the recipient list showing ten lab email addresses.
+![Ten enabled Active Directory lab users](evidence/01-ad-test-users.png)
+
+*E01 — PowerShell on Windows Server lists `labuser01` through `labuser10`, all enabled, and a count of 10. The `mail` column is blank at this setup stage; a UPN is not proof of a provisioned mailbox.*
+
+### Mail Service Validation Before the Campaign
+
+Before the campaign, I tested mail exchange in Roundcube. The screenshot shows a message from `labuser02` to `labuser01` on November 26, 2026. This is a prerequisite mail test, not a message from the later phishing campaign.
+
+![Roundcube lab mailbox exchange](evidence/02-roundcube-mail-test.png)
+
+*E02 — Recipient-side Roundcube view of the mailbox exchange. It supports working webmail for the tested pair, not delivery to all ten campaign recipients.*
 
 ### 2. Prepared the Lab Attachment
 
-I used Empire as part of the lab workflow to prepare a file containing a payload. The file was made available on Kali for the email exercise and included in the simulated document package, `TaiLieuLab.zip`.
+I used Empire as part of the lab workflow to prepare a file containing a payload. The file was made available on Kali for the email exercise. The initial description named the document package `TaiLieuLab.zip`; the actual received-email screenshot shows the attachment as `hopdong1.zip`. The filenames are recorded separately rather than assumed to identify an identical artifact.
 
 The file type, archive contents, and preparation/transfer sequence still need confirmation. Opening the file is documented separately from successful payload execution. This repository records the exercise and its evidence; no executable payload or operational payload-generation instructions are included.
 
@@ -48,45 +58,54 @@ The file type, archive contents, and preparation/transfer sequence still need co
 
 I used Gophish to send a simulated HR message to ten employee test email addresses. The supplied email template was written in Vietnamese and used `{{.FirstName}} {{.LastName}}` to personalize the greeting.
 
-The message described an updated employment contract, asked recipients to review their personal details and salary, and requested a response within 48 hours. It identified `TaiLieuLab.zip` as a package containing simulated lab documents and asked recipients to download and extract it. The signature was “Phòng Nhân sự / SOC Lab” (Human Resources / SOC Lab).
+The message described an updated employment contract, asked recipients to review their personal details and salary, and requested a response within 48 hours. The supplied template referred to `TaiLieuLab.zip`; the received message instead refers to `Hopdong1.zip`, with an attachment displayed as `hopdong1.zip`. Both describe a package of simulated lab documents to download and extract. The signature was “Phòng Nhân sự / SOC Lab” (Human Resources / SOC Lab).
 
 This description records the template used in the exercise. It is not a claim about delivery, inbox placement, or recipient behavior for every address.
 
-**Evidence requested:** the email template, the ten-recipient group, and the Gophish campaign results.
+![Gophish campaign dashboard](evidence/04-campaign-results.png)
+
+*E04 — Campaign `SOC-ZIP-All-10` shows Email Sent: 10, Email Opened: 0, Clicked Link: 0, Submitted Data: 0, and Email Reported: 0 at capture time. Email Sent is a sending status, not proof of inbox placement for every recipient. The dashboard's displayed time differs from the Windows clock; timestamps have not been normalized.*
+
+The saved template and complete ten-recipient group still need screenshots or a sanitized export.
 
 ### 4. Observed One Test User Open the Extracted File
 
-During the exercise, one test employee performed the following sequence:
+During the exercise, the test user `labuser02` was observed receiving and downloading the attachment. I also reported the subsequent extraction and file-opening actions:
 
 ```text
 Opened the email
-    -> Downloaded TaiLieuLab.zip
+    -> Downloaded hopdong1.zip (name visible in the screenshot)
     -> Extracted the archive
     -> Opened a file from the extracted contents
 ```
 
-This sequence is based on my observation of the lab. Screenshots or logs have not yet been attached. Opening the extracted file does not by itself prove that a payload executed or an Empire agent connected back.
+![Received HR message and ZIP downloads in Roundcube](evidence/05-received-email-and-downloads.png)
 
-**Evidence requested:** the received email, downloaded archive, extracted folder, and any endpoint logs showing what happened after the file was opened.
+*E05 — Roundcube is signed in as `labuser02@soclab.test` and displays the HR-themed message with `hopdong1.zip` attached. The browser Downloads panel lists `hopdong1.zip`, `hopdong1 (1).zip`, and `hopdong1 (2).zip`. These are download entries in one browser, not evidence of three different recipients.*
+
+This screenshot supports email receipt, viewing, and ZIP download on the Windows client. It does not show extraction or execution. A background tab titled `hopdong.pdf` does not prove that an Empire payload ran. Opening the extracted file remains author-reported and does not by itself prove that an Empire agent connected back.
+
+**Evidence still requested:** extracted contents with file extensions visible, the actual opened filename, and any endpoint logs showing what happened after opening it.
 
 ## Results and Verification Status
 
 | Item | Current record | Verification status |
 |---|---|---|
-| Active Directory test users | 10 created | Reported by the lab author; evidence pending |
-| Campaign recipients | 10 lab email addresses targeted | Reported by the lab author; campaign export/screenshot pending |
-| Complete download/extract/open sequence | Observed for 1 test user | Reported by the lab author; supporting evidence pending |
-| Email delivery and tracking totals | Not yet supplied | Do not infer 10 delivered messages or exactly 1 tracked open |
+| Active Directory test users | 10 enabled accounts listed | E01 supports account presence and enabled state |
+| Campaign sending | Email Sent: 10 | E04 supports the dashboard sending total; recipient list/export still pending |
+| Receipt and download | Observed for labuser02 | E05 supports the received message and ZIP download entries |
+| Extraction and opening an extracted file | Reported for 1 test user | Author-reported; supporting evidence pending |
+| Tracking totals at capture | 0 opens, 0 clicks, 0 submissions, 0 reports | E04; tracked opens differ from manually viewing the message in E05 |
 | Actions of the other 9 recipients | Not yet supplied | No conclusion recorded |
 | Payload execution | Not verified | Requires endpoint execution evidence |
 | Empire agent callback | Not verified | Requires session evidence correlated with the recipient system |
 | SOC detection of this exercise | Not verified | Requires relevant logs or alerts |
 
-No campaign open rate, execution rate, or compromise rate is claimed at this stage. Gophish tracking events and observed endpoint actions will be documented separately when evidence is available.
+No human open rate, execution rate, or compromise rate is claimed. The zero tracked-open count does not contradict the recipient-side message view. An ordinary Roundcube attachment download does not itself create a Gophish tracked-link event.
 
 ## Evidence To Add
 
-Screenshots are not yet included. See the [evidence checklist](evidence/README.md) for filenames, priorities, and the claim each image should support. Once supplied, images will be embedded beside the corresponding steps with captions.
+Four original screenshots have been recovered from the earlier setup chat and embedded above. See the [evidence index and remaining checklist](evidence/README.md) for provenance, limitations, and outstanding items. Prior AD password-spraying and lockout screenshots are not reused as phishing evidence.
 
 Useful follow-up evidence includes the actual opened file's extension, a timestamped process tree, relevant endpoint events, and any correlated Empire session or Splunk result. The earlier lab collected DC01 Security logs; that collection alone does not establish visibility into file execution on a recipient workstation.
 
