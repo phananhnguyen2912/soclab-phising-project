@@ -73,7 +73,7 @@ Dashboard chiến dịch ghi nhận `Email Sent: 10`. Tại thời điểm chụ
 
 Việc PDF hiển thị ở giao diện cùng hoạt động agent nền là hành vi trọng tâm của giai đoạn phân tích Blue Team.
 
-## Giai đoạn 5 — Phân tích & phát hiện (Blue Team)
+## Phân tích & phát hiện (Blue Team)
 
 **Trạng thái: Đang thực hiện.** Giai đoạn này tập trung vào log endpoint, traffic giữa client và Kali, đối chiếu SIEM và kiểm tra rule phát hiện.
 
