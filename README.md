@@ -21,12 +21,12 @@ This repository documents the subsequent email exercise. The earlier lab's authe
 |---|---|---|
 | Windows Server / Active Directory | Ten employee test accounts were created using Active Directory | Screenshot confirms ten enabled accounts |
 | Ten lab mailboxes | Email recipients representing the ten test employees | Independent mailboxes documented in the earlier setup chat; Roundcube mail exchange shown below |
-| Kali Linux VM | Lab environment used with Empire and Gophish | Reported in use; environment screenshot pending |
-| Empire | Used to prepare a payload-containing file for the controlled exercise | Reported complete; execution outcome not yet verified |
+| Kali Linux VM | Runs Empire/Starkiller and the email campaign services | E06 shows Starkiller on Kali; E04 shows Gophish |
+| Empire | Adversary emulation and lab agent management | Listener, agent sessions, and remote directory browsing shown in E06, E10, E12 |
 | Gophish | Sent the simulated HR email campaign to ten lab email addresses | Dashboard shows Email Sent: 10 |
-| Recipient system | Used to receive the email, download the ZIP, extract it, and open a file | Receipt and download supported for labuser02; extraction and file opening remain author-reported |
+| Recipient system | Used to receive the email, download the ZIP, and interact with extracted contents | E05 shows receipt/download; E07 and E13 show extracted items; launch sequence is author-reported |
 
-The earlier setup chat documents three VMs: Windows Server for AD, Kali for Postfix/Dovecot, Roundcube and Gophish, and a Windows client for mailbox interaction. Mailbox accounts were managed separately on Kali; this report does not claim AD-integrated mailbox authentication. The previous AD project's IP table should not be treated as the current email lab's address plan.
+The lab uses three VMs: Windows Server for AD, Kali for Postfix/Dovecot, Roundcube and Gophish, and a Windows client for mailbox interaction. Mailbox accounts were managed separately on Kali.
 
 ## Work Completed
 
@@ -46,27 +46,37 @@ Before the campaign, I tested mail exchange in Roundcube. The screenshot shows a
 
 *E02 — Recipient-side Roundcube view of the mailbox exchange. It supports working webmail for the tested pair, not delivery to all ten campaign recipients.*
 
-### 2. Prepared the Lab Attachment
+### 2. Set Up Empire and Prepared the Lab Exercise
 
-I used Empire as part of the lab workflow to prepare a file containing a payload. The file was made available on Kali for the email exercise. The initial description named the document package `TaiLieuLab.zip`; the actual received-email screenshot shows the attachment as `hopdong1.zip`. The filenames are recorded separately rather than assumed to identify an identical artifact.
+I installed Empire on Kali following its GitHub installation instructions, started the Empire server, and opened Starkiller to manage the lab through a graphical interface. Empire provides the backend for the emulation environment, while Starkiller provides the browser-based management interface. See the [official Empire project](https://github.com/BC-SECURITY/Empire) and [Starkiller project](https://github.com/BC-SECURITY/Starkiller) for component descriptions.
 
-The file type, archive contents, and preparation/transfer sequence still need confirmation. Opening the file is documented separately from successful payload execution. This repository records the exercise and its evidence; no executable payload or operational payload-generation instructions are included.
+After signing in to Starkiller, I created an HTTP listener for the lab. The reviewed environment screenshot shows the management page at `http://127.0.0.1:1337`, with a listener named `http`, template `http`, host `http://192.168.56.10`, and port `80`. Its status indicator is green at capture time. The management interface and the listener are separate endpoints: the former is used to administer Empire, while the latter is part of the emulation infrastructure.
 
-**Evidence requested:** the ZIP contents and extracted folder, showing filenames and extensions. A redacted Empire overview may be added for context if available.
+The exercise used a Windows launcher and a PDF-themed shortcut packaged as `hopdong1.zip`. On the Windows client, the lab scenario presented a legitimate PDF while a separate background process established an Empire session. This describes the simulated behavior; the repository does not include payload code, launcher-generation commands, or instructions for constructing the deceptive shortcut.
+
+The author reports preparing the launcher, transferring the lab files to Windows, and arranging for the real PDF to open during the test. Screenshots reviewed locally show a shortcut named `Hop_Dong_Lao_Dong`, a PDF document, a Windows batch file, and later Empire sessions. Exact installer commands, tool versions, and endpoint process telemetry have not been captured in the report.
+
+![Empire HTTP listener in Starkiller on Kali](evidence/06-empire-starkiller-listener.png)
+
+*E06 — Starkiller's Listeners page on Kali shows the `http` listener and its green status indicator. This validates the displayed listener setup; agent connectivity is documented in E10.*
 
 ### 3. Sent the Gophish Campaign
 
 I used Gophish to send a simulated HR message to ten employee test email addresses. The supplied email template was written in Vietnamese and used `{{.FirstName}} {{.LastName}}` to personalize the greeting.
 
-The message described an updated employment contract, asked recipients to review their personal details and salary, and requested a response within 48 hours. The supplied template referred to `TaiLieuLab.zip`; the received message instead refers to `Hopdong1.zip`, with an attachment displayed as `hopdong1.zip`. Both describe a package of simulated lab documents to download and extract. The signature was “Phòng Nhân sự / SOC Lab” (Human Resources / SOC Lab).
+The message described an updated employment contract, asked recipients to review their personal details and salary, and requested a response within 48 hours. The attachment was named `hopdong1.zip` throughout the exercise. The received message describes it as a package of simulated lab documents to download and extract. The signature was “Phòng Nhân sự / SOC Lab” (Human Resources / SOC Lab).
 
 This description records the template used in the exercise. It is not a claim about delivery, inbox placement, or recipient behavior for every address.
+
+![Current HR email template in Gophish](evidence/03-email-template.png)
+
+*E03 — The current `SOC-Lab-ZIP` template has the subject `[SOC-LAB] Hop Dong lao dong` and the HR message referring to `Hopdong1.zip`. Add Tracking Image is unchecked at capture time. The attachment list is outside the visible area; E05 shows the attachment in the received email. The earlier draft screenshot is excluded.*
 
 ![Gophish campaign dashboard](evidence/04-campaign-results.png)
 
 *E04 — Campaign `SOC-ZIP-All-10` shows Email Sent: 10, Email Opened: 0, Clicked Link: 0, Submitted Data: 0, and Email Reported: 0 at capture time. Email Sent is a sending status, not proof of inbox placement for every recipient. The dashboard's displayed time differs from the Windows clock; timestamps have not been normalized.*
 
-The saved template and complete ten-recipient group still need screenshots or a sanitized export.
+The complete ten-recipient group still needs a screenshot or sanitized export. E03 documents the current template, but does not establish whether tracking was configured identically when the campaign was launched.
 
 ### 4. Observed One Test User Open the Extracted File
 
@@ -83,9 +93,31 @@ Opened the email
 
 *E05 — Roundcube is signed in as `labuser02@soclab.test` and displays the HR-themed message with `hopdong1.zip` attached. The browser Downloads panel lists `hopdong1.zip`, `hopdong1 (1).zip`, and `hopdong1 (2).zip`. These are download entries in one browser, not evidence of three different recipients.*
 
-This screenshot supports email receipt, viewing, and ZIP download on the Windows client. It does not show extraction or execution. A background tab titled `hopdong.pdf` does not prove that an Empire payload ran. Opening the extracted file remains author-reported and does not by itself prove that an Empire agent connected back.
+This screenshot supports email receipt, viewing, and ZIP download on the Windows client. It does not show extraction or execution. The subsequent session evidence is assessed separately below.
 
-**Evidence still requested:** extracted contents with file extensions visible, the actual opened filename, and any endpoint logs showing what happened after opening it.
+![PDF-themed shortcut in the extracted Windows folder](evidence/07-extracted-shortcut.png)
+
+*E07 — The `hopdong1` folder contains `Hop_Dong_Lao_Dong`, displayed with a PDF icon but identified by Windows as a Shortcut. This illustrates the file's presentation to the lab user; it does not expose the shortcut target or prove a particular launch sequence.*
+
+### 5. Reviewed the Lab's Empire Session Outcomes
+
+Newly reviewed screenshots show two recently seen PowerShell agents on the same host, `CLIENT01`. Both are associated with the local account `CLIENT01\phananh2912`. They are two sessions on one Windows system, not evidence of two different affected recipients.
+
+![PowerShell agents connected from CLIENT01](evidence/10-empire-sessions.png)
+
+*E10 — Starkiller lists agents `5BDCSU6C` and `GALGX6B9`, both on CLIENT01 with recent Last Seen values. The internal address reported by the agents is `10.0.2.15`.*
+
+The selected agent's File Browser shows a directory listing from `C:\`, supporting successful remote directory enumeration in the lab. Another Windows screenshot shows a test message dialog alongside the lab PDF and batch file. The author attributes that dialog to an interaction through Empire; the screenshot alone does not show the corresponding task or command history.
+
+![Directory listing through the Empire agent](evidence/12-empire-file-browser.png)
+
+*E12 — Agent `GALGX6B9` displays the C:\ directory tree, including standard Windows folders. This supports remote directory browsing, not proof that every listed file was read or downloaded.*
+
+![Test message displayed on the Windows lab client](evidence/13-windows-test-dialog.png)
+
+*E13 — The Windows client displays a test message dialog beside a PDF document and `stager`, whose Type is Windows Batch File. The visible file types support artifact identification; the corresponding Empire task and a process tree are not shown.*
+
+The mailbox identity `labuser02@soclab.test` and the local Windows execution account are documented separately. These screenshots support lab agent connectivity and directory browsing, but do not establish administrator privileges, access to every file, or a process-level causal link from a particular campaign email. Endpoint logs and a timestamped task history would strengthen that correlation.
 
 ## Results and Verification Status
 
@@ -94,18 +126,20 @@ This screenshot supports email receipt, viewing, and ZIP download on the Windows
 | Active Directory test users | 10 enabled accounts listed | E01 supports account presence and enabled state |
 | Campaign sending | Email Sent: 10 | E04 supports the dashboard sending total; recipient list/export still pending |
 | Receipt and download | Observed for labuser02 | E05 supports the received message and ZIP download entries |
-| Extraction and opening an extracted file | Reported for 1 test user | Author-reported; supporting evidence pending |
+| Extracted content | Shortcut, PDF, and batch file visible | E07 and E13; launch sequence remains author-reported |
 | Tracking totals at capture | 0 opens, 0 clicks, 0 submissions, 0 reports | E04; tracked opens differ from manually viewing the message in E05 |
 | Actions of the other 9 recipients | Not yet supplied | No conclusion recorded |
-| Payload execution | Not verified | Requires endpoint execution evidence |
-| Empire agent callback | Not verified | Requires session evidence correlated with the recipient system |
+| Empire sessions | Two recently seen PowerShell agents on CLIENT01 | E10 shows the sessions |
+| Remote directory browsing | C:\ directory listing visible through an agent | E12 supports directory enumeration |
+| Windows test dialog | Dialog visible on the lab client | E13; its attribution to an Empire task is author-reported |
+| Email-to-process correlation | Not yet established by telemetry | Requires endpoint events and correlated session/task timestamps |
 | SOC detection of this exercise | Not verified | Requires relevant logs or alerts |
 
 No human open rate, execution rate, or compromise rate is claimed. The zero tracked-open count does not contradict the recipient-side message view. An ordinary Roundcube attachment download does not itself create a Gophish tracked-link event.
 
 ## Evidence To Add
 
-Four original screenshots have been recovered from the earlier setup chat and embedded above. See the [evidence index and remaining checklist](evidence/README.md) for provenance, limitations, and outstanding items. Prior AD password-spraying and lockout screenshots are not reused as phishing evidence.
+Ten original screenshots are embedded above, covering AD accounts, mail validation, the current template, campaign sending, attachment download, the listener, extracted items, and session outcomes. See the [evidence index and remaining checklist](evidence/README.md) for provenance, limitations, and outstanding items. Prior AD password-spraying and lockout screenshots are not reused as phishing evidence.
 
 Useful follow-up evidence includes the actual opened file's extension, a timestamped process tree, relevant endpoint events, and any correlated Empire session or Splunk result. The earlier lab collected DC01 Security logs; that collection alone does not establish visibility into file execution on a recipient workstation.
 
