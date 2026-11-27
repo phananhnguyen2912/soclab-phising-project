@@ -10,7 +10,7 @@ Screenshots from the SOC Phishing Simulation Lab, organized by lab stage.
 |---|---|---|
 | 1 — Accounts and mail | 10 enabled AD accounts and Roundcube mail exchange | Completed |
 | 2 — Empire environment | Starkiller and an HTTP listener on Kali | Completed |
-| 3 — Email campaign | HR template and 10 sent emails | Completed |
+| 3 — Gophish campaign | SMTP sending profile, SOC-Lab-10 recipient group, HR template, and 10 sent emails | Completed |
 | 4 — Recipient and agent interaction | ZIP download, extracted shortcut, PowerShell sessions, directory browsing, and Windows test message | Completed |
 | 5 — Analysis and detection (Blue Team) | Sysmon, Wireshark, SIEM correlation, detection rules, and ATT&CK mapping | In progress |
 
@@ -34,7 +34,11 @@ A message sent from `labuser02` to `labuser01` validates mail exchange through R
 
 Starkiller on Kali displays the listener named `http`, using `http://192.168.56.10` on port `80`, with a green status indicator.
 
-## Stage 3 — Email Campaign
+## Stage 3 — Gophish Campaign
+
+Gophish ran on Kali at `https://127.0.0.1:3333`. The `SOC-Lab-Postfix` sending profile used local Postfix SMTP delivery; campaign `SOC-ZIP-All-10` sent template `SOC-Lab-ZIP` with `hopdong1.zip` to the `SOC-Lab-10` recipient group.
+
+The images below record the Gophish template and sending results. The recipient-side Roundcube message and ZIP download are documented in Stage 4.
 
 ### HR Email Template
 
@@ -46,7 +50,7 @@ The `SOC-Lab-ZIP` template uses the subject `[SOC-LAB] Hop Dong lao dong` and an
 
 ![Gophish campaign results](04-campaign-results.png)
 
-The `SOC-ZIP-All-10` campaign records 10 sent emails. Tracked opens, link clicks, submissions, and reports are all 0 at capture time.
+The Gophish `SOC-ZIP-All-10` campaign records 10 sent emails. Tracked opens, link clicks, submissions, and reports are all 0 at capture time. Attachment downloads through Roundcube are recorded separately in the recipient browser.
 
 ## Stage 4 — Recipient and Agent Interaction
 

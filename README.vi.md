@@ -20,7 +20,7 @@ SOC home lab cá nhân mô phỏng phishing bằng tệp đính kèm tới 10 h�
 |---|---|---|---|
 | 1 — Tài khoản và mail | 10 tài khoản AD đang bật, hộp thư độc lập và gửi nhận qua Roundcube | Hoàn thành | [Tài khoản AD](evidence/01-ad-test-users.png) · [Kiểm tra mail](evidence/02-roundcube-mail-test.png) |
 | 2 — Môi trường Empire | Empire server, Starkiller và listener HTTP | Hoàn thành | [Listener](evidence/06-empire-starkiller-listener.png) |
-| 3 — Chiến dịch email | Email HR đính kèm `hopdong1.zip` gửi tới 10 địa chỉ lab | Hoàn thành | [Template](evidence/03-email-template.png) · [Chiến dịch](evidence/04-campaign-results.png) |
+| 3 — Chiến dịch Gophish | Sending profile, nhóm người nhận, template HR và gửi `hopdong1.zip` tới 10 địa chỉ lab | Hoàn thành | [Template](evidence/03-email-template.png) · [Chiến dịch](evidence/04-campaign-results.png) |
 | 4 — Thao tác người nhận và agent | Tải/giải nén ZIP, mở shortcut, kết nối agent, duyệt thư mục và hiển thị thông báo Windows | Hoàn thành | [Email nhận được](evidence/05-received-email-and-downloads.png) · [Shortcut](evidence/07-extracted-shortcut.png) · [Agent](evidence/10-empire-sessions.png) · [File Browser](evidence/12-empire-file-browser.png) · [Thông báo](evidence/13-windows-test-dialog.png) |
 | 5 — Phân tích và phát hiện (Blue Team) | Thu thập Sysmon, bắt gói Wireshark, đối chiếu SIEM, viết rule và ánh xạ ATT&CK | Đang thực hiện | Phạm vi phân tích bên dưới |
 
@@ -32,9 +32,37 @@ Lab sử dụng Windows batch launcher tên `stager.bat` và tài liệu hợp �
 
 Trong lần thử có kiểm soát, mở shortcut hiển thị PDF thật, đồng thời batch launcher chạy nền và agent Empire kết nối từ CLIENT01. Gói tài liệu được gửi dưới tên `hopdong1.zip`.
 
-### Kịch bản email
+### Thiết lập Gophish và chiến dịch
+
+Gophish chạy trên Kali, cung cấp giao diện quản lý chiến dịch tại `https://127.0.0.1:3333`. Công cụ quản lý sending profile, nhóm người nhận, template email, tệp đính kèm và kết quả chiến dịch. Postfix phụ trách gửi nhận qua SMTP, Dovecot cung cấp truy cập hộp thư và Roundcube cung cấp giao diện webmail cho người nhận.
+
+| Thành phần Gophish | Cấu hình trong lab |
+|---|---|
+| Sending profile | `SOC-Lab-Postfix`, sử dụng Postfix trên cùng VM Kali |
+| SMTP endpoint | `127.0.0.1:25` |
+| Người gửi | `SOC Lab <training@soclab.test>` |
+| Nhóm người nhận | `SOC-Lab-10`, gồm `labuser01@soclab.test` đến `labuser10@soclab.test` |
+| Template email | `SOC-Lab-ZIP` |
+| Tệp đính kèm | `hopdong1.zip` |
+| Chiến dịch | `SOC-ZIP-All-10` |
+
+Trước chiến dịch, Roundcube đã gửi nhận thư thành công giữa `labuser02` và `labuser01`; Gophish cũng gửi email kiểm tra thành công tới `labuser01`. Sending profile này sau đó được sử dụng cho chiến dịch 10 người nhận.
+
+```text
+Chiến dịch Gophish trên Kali
+    -> Postfix gửi thư qua SMTP
+    -> Các hộp thư lab độc lập
+    -> Roundcube trên máy Windows client
+    -> Người nhận tải hopdong1.zip
+```
+
+### Template email và kết quả Gophish
 
 Template `SOC-Lab-ZIP` sử dụng tiêu đề `[SOC-LAB] Hop Dong lao dong`, cá nhân hóa lời chào bằng `{{.FirstName}} {{.LastName}}`. Email tiếng Việt giả lập Phòng Nhân sự gửi hợp đồng lao động cập nhật, yêu cầu kiểm tra thông tin cá nhân và mức lương trong 48 giờ, đồng thời nhắc tới tệp đính kèm `hopdong1.zip`. Chữ ký là “Phòng Nhân sự / SOC Lab”.
+
+Dashboard chiến dịch ghi nhận `Email Sent: 10`. Tại thời điểm chụp, lượt mở được theo dõi, click liên kết, gửi dữ liệu và báo cáo email đều bằng 0. Template hiện tại tắt Add Tracking Image. ZIP là tệp đính kèm được tải qua Roundcube; thao tác này được ghi lại trong trình duyệt người nhận, không phải lượt click liên kết Gophish.
+
+[Ảnh template](evidence/03-email-template.png), [dashboard chiến dịch](evidence/04-campaign-results.png) và [hộp thư kèm lịch sử tải](evidence/05-received-email-and-downloads.png) lần lượt ghi lại mẫu thư, kết quả gửi và thao tác người nhận.
 
 ### Diễn biến sau khi người nhận mở tệp đính kèm
 

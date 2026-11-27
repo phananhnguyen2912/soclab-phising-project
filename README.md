@@ -20,7 +20,7 @@ The 3 VMs run in Oracle VirtualBox with a shared host-only network and separate 
 |---|---|---|---|
 | 1 — Accounts and mail | 10 enabled AD accounts, independent mailboxes, and Roundcube mail exchange | Completed | [AD users](evidence/01-ad-test-users.png) · [Mail test](evidence/02-roundcube-mail-test.png) |
 | 2 — Empire environment | Empire server, Starkiller, and HTTP listener | Completed | [Listener](evidence/06-empire-starkiller-listener.png) |
-| 3 — Email campaign | HR-themed email with `hopdong1.zip` sent to 10 lab addresses | Completed | [Template](evidence/03-email-template.png) · [Campaign](evidence/04-campaign-results.png) |
+| 3 — Gophish campaign | Sending profile, recipient group, HR template, and `hopdong1.zip` delivery to 10 lab addresses | Completed | [Template](evidence/03-email-template.png) · [Campaign](evidence/04-campaign-results.png) |
 | 4 — Recipient and agent interaction | ZIP download/extraction, shortcut execution, agent connectivity, directory browsing, and Windows test message | Completed | [Received email](evidence/05-received-email-and-downloads.png) · [Shortcut](evidence/07-extracted-shortcut.png) · [Agents](evidence/10-empire-sessions.png) · [File browser](evidence/12-empire-file-browser.png) · [Test message](evidence/13-windows-test-dialog.png) |
 | 5 — Analysis and detection (Blue Team) | Sysmon telemetry, Wireshark capture, SIEM correlation, detection rules, and ATT&CK mapping | In progress | Analysis scope below |
 
@@ -32,9 +32,37 @@ The lab used a Windows batch launcher named `stager.bat` and a real contract doc
 
 During the controlled test, opening the lab shortcut displayed the real PDF while the batch launcher ran in the background and an Empire agent connected from CLIENT01. The package was delivered as `hopdong1.zip`.
 
-### Email Scenario
+### Gophish Setup and Campaign
+
+Gophish ran on Kali and provided the campaign management interface at `https://127.0.0.1:3333`. It managed the sending profile, recipient group, email template, attachment, and campaign results. Postfix handled SMTP delivery, Dovecot provided mailbox access, and Roundcube provided the recipient webmail interface.
+
+| Gophish component | Lab configuration |
+|---|---|
+| Sending profile | `SOC-Lab-Postfix`, using Postfix on the same Kali VM |
+| SMTP endpoint | `127.0.0.1:25` |
+| Sender | `SOC Lab <training@soclab.test>` |
+| Recipient group | `SOC-Lab-10`, containing `labuser01@soclab.test` through `labuser10@soclab.test` |
+| Email template | `SOC-Lab-ZIP` |
+| Attachment | `hopdong1.zip` |
+| Campaign | `SOC-ZIP-All-10` |
+
+Mail service validation preceded the campaign: Roundcube successfully exchanged mail between `labuser02` and `labuser01`, and a Gophish test email was successfully sent to `labuser01`. The sending profile was then used for the 10-recipient campaign.
+
+```text
+Gophish campaign on Kali
+    -> Postfix SMTP delivery
+    -> Independent lab mailboxes
+    -> Roundcube on the Windows client
+    -> Recipient downloads hopdong1.zip
+```
+
+### Gophish Email Template and Results
 
 The `SOC-Lab-ZIP` template used the subject `[SOC-LAB] Hop Dong lao dong` and a personalized greeting with `{{.FirstName}} {{.LastName}}`. The Vietnamese message presented an updated employment contract from Human Resources, requested a review of personal details and salary within 48 hours, and referred to the attached `hopdong1.zip`. It was signed “Phòng Nhân sự / SOC Lab.”
+
+The campaign dashboard recorded `Email Sent: 10`. At capture time, tracked opens, link clicks, submissions, and reports were all 0. The current template had Add Tracking Image disabled. The ZIP was an email attachment downloaded through Roundcube; this action was recorded in the recipient browser rather than as a Gophish link click.
+
+The [template screenshot](evidence/03-email-template.png), [campaign dashboard](evidence/04-campaign-results.png), and [recipient mailbox with downloads](evidence/05-received-email-and-downloads.png) document the template, sending results, and recipient interaction respectively.
 
 ### After the Recipient Opened the Attachment
 
