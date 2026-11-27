@@ -2,7 +2,7 @@
 
 A personal SOC lab documenting a controlled email phishing simulation against ten employee test mailboxes. This project extends my Active Directory lab with an email scenario and records the user interaction observed during the exercise.
 
-[Vietnamese version](docs/README.vi.md) · [Evidence checklist](evidence/README.md) · [Previous Active Directory lab](https://github.com/phananhnguyen2912/soc-active-directory-detection-lab)
+[Evidence checklist](evidence/README.md) · [Previous Active Directory lab](https://github.com/phananhnguyen2912/soc-active-directory-detection-lab)
 
 ## Project Goals
 
