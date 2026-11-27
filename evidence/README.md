@@ -34,4 +34,4 @@ Do not assume these events or sessions exist. If they were not collected, retain
 - Redact passwords, tokens, private keys, and real personal data before publication.
 - Upload screenshots or sanitized logs, not the payload or the ZIP containing it.
 - If available, provide the campaign date/time and timezone, the opened filename/extension, and whether any endpoint event or Empire callback was actually observed.
-- Images will be added to this directory and embedded in the English report with captions. No image links are inserted until the files exist.
+- Images will be added to this directory and embedded in both language versions with matching captions. No image links are inserted until the files exist.
