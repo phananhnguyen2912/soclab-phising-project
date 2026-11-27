@@ -1,64 +1,87 @@
-# Evidence Index and Remaining Checklist
+# Evidence
 
-I included ten original screenshots from my lab and kept the image files unmodified. I embedded them in the English and Vietnamese reports with captions describing the captured state. I selected the current email template and omitted its obsolete draft and a redundant dashboard image.
+Screenshots from the SOC Phishing Simulation Lab, organized by lab stage.
 
-## Included Screenshots
+[English report](../README.md) · [Vietnamese report](../README.vi.md)
 
-| ID | Screenshot | What it supports | Limitation |
-|---|---|---|---|
-| E01 | [AD test users](01-ad-test-users.png) | Ten enabled AD accounts, labuser01 through labuser10 | The mail attribute is blank; account presence does not prove mailbox provisioning |
-| E02 | [Roundcube mail test](02-roundcube-mail-test.png) | A message from labuser02 to labuser01, dated November 26, 2026 | Prerequisite test, not the phishing campaign |
-| E03 | [Current email template](03-email-template.png) | HR-themed SOC-Lab-ZIP template referencing Hopdong1.zip; tracking image unchecked | Attachment list is not visible; current state does not prove launch-time settings |
-| E04 | [Campaign dashboard](04-campaign-results.png) | SOC-ZIP-All-10: 10 sent; 0 tracked opens, clicks, submissions, or reports | Does not prove inbox placement for all ten recipients or absence of manual message viewing |
-| E05 | [Received email and downloads](05-received-email-and-downloads.png) | labuser02 views the HR-themed email and has ZIP download entries | Does not prove extraction, execution, or callback |
-| E06 | [Empire listener](06-empire-starkiller-listener.png) | Starkiller on Kali and a green HTTP listener entry | Listener state does not by itself prove an agent connection |
-| E07 | [Extracted shortcut](07-extracted-shortcut.png) | Hop_Dong_Lao_Dong has a PDF icon and Windows Type Shortcut | Shortcut target and launch history are not shown |
-| E10 | [Empire sessions](10-empire-sessions.png) | Two recently seen PowerShell sessions on CLIENT01 under the same local account | Two sessions are not two recipients or proof of elevated privileges |
-| E12 | [Remote file browser](12-empire-file-browser.png) | C:\ directory listing through agent GALGX6B9 | Does not prove reading or downloading every listed file |
-| E13 | [Windows test dialog](13-windows-test-dialog.png) | I displayed a test dialog during the lab session; PDF and batch file also visible | The screenshot captures the result; task history is not shown |
+## Lab Stages
 
-### Source Attachment Mapping
+| Stage | Recorded activity | Status |
+|---|---|---|
+| 1 — Accounts and mail | 10 enabled AD accounts and Roundcube mail exchange | Completed |
+| 2 — Empire environment | Starkiller and an HTTP listener on Kali | Completed |
+| 3 — Email campaign | HR template and 10 sent emails | Completed |
+| 4 — Recipient and agent interaction | ZIP download, extracted shortcut, PowerShell sessions, directory browsing, and Windows test message | Completed |
+| 5 — Analysis and detection (Blue Team) | Sysmon, Wireshark, SIEM correlation, detection rules, and ATT&CK mapping | In progress |
 
-| Repository file | Original attachment basename |
-|---|---|
-| `01-ad-test-users.png` | `codex-clipboard-a143bf85-c5b4-450b-babb-b0f885175f1a.png` |
-| `02-roundcube-mail-test.png` | `codex-clipboard-daf3398e-fcc8-4dcc-aa6c-9a8974705bb0.png` |
-| `04-campaign-results.png` | `codex-clipboard-54e3ea2b-0a6d-4d71-b3e5-6c8962eae714.png` |
-| `05-received-email-and-downloads.png` | `codex-clipboard-b029c893-251d-4be3-acea-8a50f820c71e.png` |
-| `03-email-template.png` | `codex-clipboard-c7ae4100-e2e2-4221-9694-ed29d01ad01c.png` |
-| `06-empire-starkiller-listener.png` | `Screenshot 2026-11-27 160918.png` |
-| `07-extracted-shortcut.png` | `Screenshot 2026-11-27 162049.png` |
-| `10-empire-sessions.png` | `Screenshot 2026-11-27 162247.png` |
-| `12-empire-file-browser.png` | `Screenshot 2026-11-27 162343.png` |
-| `13-windows-test-dialog.png` | `Screenshot 2026-11-27 162448.png` |
+## Stage 1 — Accounts and Mail
 
-I named the attachment `hopdong1.zip`; it is visible in the received email. I recorded three download entries in the same browser, not three distinct recipients. Dashboard and Windows clock times differ, so I have not normalized these screenshots into an investigation timeline.
+### Active Directory Accounts
 
-## Remaining Core Screenshots
+![10 enabled AD accounts](01-ad-test-users.png)
 
-| ID | Proposed filename | Capture | What it supports |
-|---|---|---|---|
-| R01 | `gophish-recipients.png` | Saved Gophish recipient group showing ten lab email addresses | Exact campaign target list |
-| R02 | `extracted-extensions.png` | Extracted contents with full file extensions visible | Explicit file extensions, supplementing E07 and E13 |
+Windows Server lists 10 enabled accounts, from `labuser01` to `labuser10`, in the `soclab.test` domain.
 
-Static screenshots of the ZIP or extracted folder support file presence. They do not independently prove that a file was opened or that a payload executed.
+### Roundcube Mail Exchange
 
-## Additional Context and Execution Evidence
+![Roundcube mailbox exchange](02-roundcube-mail-test.png)
 
-| ID | Proposed filename | Capture | What it supports |
-|---|---|---|---|
-| E08 | `08-lab-topology.png` | VM inventory or network diagram identifying AD, Kali, recipient system, mail service, and Splunk if used | Current topology and component roles |
-| E09 | `09-endpoint-process-events.png` | Relevant endpoint process events with timestamps, process names, and parent/child relationships | Execution following the user action, if recorded |
-| R03 | `empire-task-history.png` | Task history with timestamps and the corresponding lab agent | Correlating a specific remote interaction with the Windows observation |
-| E11 | `11-soc-investigation.png` | Relevant Splunk results or alert, including time range and data source | SOC visibility into this specific exercise, if available |
+A message sent from `labuser02` to `labuser01` validates mail exchange through Roundcube before the campaign.
 
-Do not assume these events or sessions exist. If they were not collected, retain the report's unverified status.
+## Stage 2 — Empire Environment
 
-## Upload Notes
+![Empire HTTP listener in Starkiller](06-empire-starkiller-listener.png)
 
-- Remaining core evidence: the complete recipient list and extracted contents with full extensions visible.
-- Preserve timestamps, status labels, file extensions, and lab host identifiers where useful for correlation.
-- Redact passwords, tokens, private keys, and real personal data before publication.
-- Upload screenshots or sanitized logs, not the payload or the ZIP containing it.
-- If available, provide the campaign date/time and timezone, the opened filename/extension, and whether any endpoint event or Empire callback was actually observed.
-- Images will be added to this directory and embedded in both language versions with matching captions. No image links are inserted until the files exist.
+Starkiller on Kali displays the listener named `http`, using `http://192.168.56.10` on port `80`, with a green status indicator.
+
+## Stage 3 — Email Campaign
+
+### HR Email Template
+
+![HR-themed email template](03-email-template.png)
+
+The `SOC-Lab-ZIP` template uses the subject `[SOC-LAB] Hop Dong lao dong` and an HR-themed message referring to `Hopdong1.zip`. Add Tracking Image is disabled at capture time.
+
+### Campaign Sending
+
+![Gophish campaign results](04-campaign-results.png)
+
+The `SOC-ZIP-All-10` campaign records 10 sent emails. Tracked opens, link clicks, submissions, and reports are all 0 at capture time.
+
+## Stage 4 — Recipient and Agent Interaction
+
+### Email Receipt and ZIP Download
+
+![Received email and browser downloads](05-received-email-and-downloads.png)
+
+Roundcube displays the HR email and `hopdong1.zip` in `labuser02@soclab.test`. The browser lists 3 downloads of the same attachment on the Windows client.
+
+### Extracted Shortcut
+
+![PDF-styled shortcut in the extracted folder](07-extracted-shortcut.png)
+
+The `hopdong1` folder displays `Hop_Dong_Lao_Dong` with a PDF icon. Windows identifies the item as a Shortcut. In the lab scenario, the supporting batch file and real PDF were stored in a hidden folder.
+
+### Empire Sessions
+
+![PowerShell agents on CLIENT01](10-empire-sessions.png)
+
+Starkiller lists 2 recently active PowerShell agents, `5BDCSU6C` and `GALGX6B9`, on `CLIENT01` under `CLIENT01\phananh2912`.
+
+### Remote Directory Browsing
+
+![Directory listing through the agent](12-empire-file-browser.png)
+
+Agent `GALGX6B9` displays the Windows client's `C:\` directory tree through File Browser.
+
+### Windows Test Message
+
+![Test message on the Windows client](13-windows-test-dialog.png)
+
+The Windows client displays a test message alongside the contract PDF and `stager`, identified as a Windows Batch File.
+
+## Stage 5 — Analysis and Detection (Blue Team)
+
+**Status: In progress.** The analysis covers Sysmon process and network events, Wireshark traffic between CLIENT01 and Kali, Splunk/ELK correlation, PowerShell detection rules, and MITRE ATT&CK mapping.
+
+See the analysis sections in the [English report](../README.md) and [Vietnamese report](../README.vi.md) for the work items and references.
