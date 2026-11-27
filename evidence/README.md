@@ -1,6 +1,6 @@
 # Evidence Index and Remaining Checklist
 
-Ten original screenshots are included: four recovered from the earlier chat, “Thiết lập GoPhish cho lab,” and six subsequently selected with the author's approval. They were visually reviewed and copied without modification. The English and Vietnamese reports embed these images with captions. Evidence supports only the visible state at capture time. The obsolete template and redundant later Gophish dashboard are excluded.
+I included ten original screenshots from my lab and kept the image files unmodified. I embedded them in the English and Vietnamese reports with captions describing the captured state. I selected the current email template and omitted its obsolete draft and a redundant dashboard image.
 
 ## Included Screenshots
 
@@ -15,7 +15,7 @@ Ten original screenshots are included: four recovered from the earlier chat, “
 | E07 | [Extracted shortcut](07-extracted-shortcut.png) | Hop_Dong_Lao_Dong has a PDF icon and Windows Type Shortcut | Shortcut target and launch history are not shown |
 | E10 | [Empire sessions](10-empire-sessions.png) | Two recently seen PowerShell sessions on CLIENT01 under the same local account | Two sessions are not two recipients or proof of elevated privileges |
 | E12 | [Remote file browser](12-empire-file-browser.png) | C:\ directory listing through agent GALGX6B9 | Does not prove reading or downloading every listed file |
-| E13 | [Windows test dialog](13-windows-test-dialog.png) | Test dialog alongside a PDF and Windows batch file | Attribution to an Empire task is author-reported; task history is not shown |
+| E13 | [Windows test dialog](13-windows-test-dialog.png) | I displayed a test dialog during the lab session; PDF and batch file also visible | The screenshot captures the result; task history is not shown |
 
 ### Source Attachment Mapping
 
@@ -32,7 +32,7 @@ Ten original screenshots are included: four recovered from the earlier chat, “
 | `12-empire-file-browser.png` | `Screenshot 2026-11-27 162343.png` |
 | `13-windows-test-dialog.png` | `Screenshot 2026-11-27 162448.png` |
 
-The attachment is named `hopdong1.zip`, as confirmed by the lab author and the received-email screenshot. Three browser download entries are not three distinct recipients. Dashboard and Windows clock times differ, so timestamps are not treated as a normalized investigation timeline.
+I named the attachment `hopdong1.zip`; it is visible in the received email. I recorded three download entries in the same browser, not three distinct recipients. Dashboard and Windows clock times differ, so I have not normalized these screenshots into an investigation timeline.
 
 ## Remaining Core Screenshots
 

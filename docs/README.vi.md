@@ -1,6 +1,6 @@
 # SOC Lab: Mô phỏng phishing trong môi trường kiểm thử
 
-Dự án ghi lại quá trình mô phỏng phishing qua email tới mười hộp thư nhân viên thử nghiệm, mở rộng từ lab Active Directory đã xây dựng trước đó. Báo cáo tập trung vào những việc đã thực hiện, hành vi người dùng đã quan sát và bằng chứng còn cần bổ sung.
+Tôi xây dựng dự án này để mô phỏng phishing qua email tới mười hộp thư nhân viên thử nghiệm, mở rộng từ lab Active Directory tôi đã triển khai trước đó. Tôi ghi lại quá trình thiết lập, thao tác trên máy người nhận và kết quả tương tác qua Empire; phần phân tích SOC sẽ được bổ sung sau.
 
 [Bản tiếng Anh](../README.md) · [Danh sách ảnh cần bổ sung](../evidence/README.md) · [Lab Active Directory trước đó](https://github.com/phananhnguyen2912/soc-active-directory-detection-lab)
 
@@ -20,11 +20,11 @@ Những kết quả đó thuộc lab trước. Chúng chưa chứng minh rằng 
 | Thành phần | Vai trò trong bài thực hành | Trạng thái tài liệu |
 |---|---|---|
 | Windows Server / Active Directory | Tạo mười tài khoản nhân viên thử nghiệm | Ảnh xác nhận 10 tài khoản đang bật |
-| Mười hộp thư lab | Nhận email chiến dịch | Chat trước ghi nhận hộp thư độc lập; có ảnh trao đổi thư qua Roundcube |
+| Mười hộp thư lab | Nhận email chiến dịch | Tôi cấu hình hộp thư độc lập và kiểm tra gửi nhận qua Roundcube |
 | Máy ảo Kali Linux | Chạy Empire/Starkiller và các dịch vụ email lab | E06 có Starkiller trên Kali; E04 có Gophish |
 | Empire | Mô phỏng đối thủ và quản lý agent lab | E06, E10, E12 hiển thị listener, phiên agent và duyệt thư mục từ xa |
 | Gophish | Gửi email HR giả lập tới mười địa chỉ lab | Dashboard hiển thị Email Sent: 10 |
-| Máy nhận email | Nhận thư, tải ZIP và tương tác với nội dung đã giải nén | E05 có nhận/tải thư; E07 và E13 có các file; trình tự khởi chạy theo mô tả |
+| Máy nhận email | Nhận thư, tải ZIP và tương tác với nội dung đã giải nén | Tôi thực hiện thao tác người nhận trên Windows; E05, E07 và E13 ghi lại các artifact phía client |
 
 Lab sử dụng ba VM: Windows Server quản lý AD; Kali chạy Postfix/Dovecot, Roundcube và Gophish; Windows client dùng đọc thư. Các tài khoản hộp thư được quản lý riêng trên Kali.
 
@@ -50,11 +50,13 @@ Tôi đã thử gửi thư qua Roundcube từ `labuser02` tới `labuser01`. Ả
 
 Tôi cài Empire trên Kali theo hướng dẫn GitHub, khởi động Empire server và mở Starkiller để quản lý lab bằng giao diện đồ họa. Empire cung cấp backend của môi trường mô phỏng; Starkiller là giao diện quản trị trên trình duyệt. Vai trò hai thành phần được mô tả trong [dự án Empire](https://github.com/BC-SECURITY/Empire) và [dự án Starkiller](https://github.com/BC-SECURITY/Starkiller).
 
-Sau khi đăng nhập Starkiller, tôi tạo listener HTTP cho lab. Ảnh môi trường đã xem cho thấy trang quản trị tại `http://127.0.0.1:1337`, listener tên `http`, template `http`, host `http://192.168.56.10`, cổng `80` và chỉ báo trạng thái màu xanh. Trang quản trị dùng điều khiển Empire; listener là endpoint riêng trong hạ tầng mô phỏng.
+Sau khi đăng nhập Starkiller tại `http://127.0.0.1:1337`, tôi tạo listener tên `http`, sử dụng template HTTP, host `http://192.168.56.10` và cổng `80`. Tôi kiểm tra chỉ báo màu xanh trong trang Listeners. Tôi dùng Starkiller để quản trị Empire và endpoint listener riêng để phục vụ liên lạc của agent trong lab.
 
-Bài thực hành sử dụng launcher Windows và shortcut mang hình thức tài liệu PDF, đóng gói trong `hopdong1.zip`. Kịch bản trên Windows hiển thị PDF thật trong khi tiến trình nền thiết lập phiên Empire. Báo cáo mô tả hành vi mô phỏng, không đưa mã payload hoặc các bước tạo shortcut đánh lừa và launcher vào repository.
+Tôi chuẩn bị launcher dưới dạng Windows batch file, đặt tên là `stager.bat`, để sử dụng trong bài mô phỏng. Tôi chuyển các file lab sang Windows client và dùng tài liệu PDF thật tên `hopdong.pdf` trong kịch bản. Tôi đóng gói tệp đính kèm thành `hopdong1.zip` rồi gửi bằng Gophish.
 
-Theo mô tả của người thực hiện, launcher được chuẩn bị, các file lab được chuyển sang Windows và tài liệu PDF thật được mở trong lần thử. Các ảnh đã xem cho thấy shortcut `Hop_Dong_Lao_Dong`, một tài liệu PDF, một Windows batch file và các phiên Empire xuất hiện sau đó. Báo cáo chưa có log cài đặt, phiên bản công cụ hoặc log tiến trình trên endpoint.
+Tôi mô phỏng tệp đính kèm mang hình thức tài liệu PDF: khi mở mục tài liệu trong lab, PDF hợp đồng thật được hiển thị, đồng thời batch launcher chạy nền và agent Empire kết nối từ Windows client. Mục hiển thị có tên `Hop_Dong_Lao_Dong`, được Windows xác định là Shortcut; `stager.bat` là Windows batch file riêng. Tôi ghi rõ hai loại file vì đây là hai artifact khác nhau trong lab của tôi.
+
+Sau khi có phiên agent, tôi dùng phiên đó để duyệt thư mục trên máy client và hiển thị thông báo thử nghiệm trên Windows. Các phần bên dưới ghi lại kết quả này. Báo cáo mô tả hành vi và kết quả, lược bỏ các lệnh tạo launcher ngụy trang và kích hoạt payload nền.
 
 ![Listener HTTP của Empire trong Starkiller trên Kali](../evidence/06-empire-starkiller-listener.png)
 
@@ -80,7 +82,7 @@ Vẫn cần ảnh danh sách đầy đủ mười người nhận hoặc bản x
 
 ### 4. Quan sát một người dùng mở file sau giải nén
 
-Ảnh cho thấy `labuser02` đã nhận và tải attachment. Người thực hiện lab cũng mô tả thao tác giải nén và mở file tiếp theo:
+Tôi dùng hộp thư thử nghiệm `labuser02` trên Windows client để đóng vai người nhận. Tôi mở email, tải `hopdong1.zip`, giải nén và mở mục tài liệu trong lab:
 
 ```text
 Mở email
@@ -101,13 +103,13 @@ Mở email
 
 ### 5. Kiểm tra kết quả phiên Empire trong lab
 
-Các ảnh mới đã xem cho thấy hai agent PowerShell vừa liên lạc trên cùng máy `CLIENT01`, chạy dưới tài khoản local `CLIENT01\phananh2912`. Đây là hai phiên trên một máy Windows, không phải bằng chứng có hai người nhận khác nhau bị ảnh hưởng.
+Sau thao tác trên Windows, tôi kiểm tra trang Agents của Starkiller và thấy hai phiên PowerShell vừa hoạt động trên máy client `CLIENT01`. Cả hai chạy dưới tài khoản local `CLIENT01\phananh2912`. Tôi ghi nhận hai phiên trên cùng một máy, không tính thành hai người nhận khác nhau.
 
 ![Hai phiên agent PowerShell từ CLIENT01](../evidence/10-empire-sessions.png)
 
 *E10 — Starkiller liệt kê `5BDCSU6C` và `GALGX6B9` trên CLIENT01, có Last Seen gần thời điểm chụp. Địa chỉ nội bộ do agent báo về là `10.0.2.15`.*
 
-File Browser của một agent hiển thị danh sách thư mục tại `C:\`, hỗ trợ xác nhận khả năng liệt kê thư mục từ xa trong lab. Một ảnh Windows khác hiển thị hộp thoại thông báo thử nghiệm cùng tài liệu PDF và batch file. Người thực hiện xác nhận hộp thoại được tạo qua tương tác Empire; riêng ảnh đó chưa hiển thị lịch sử task hoặc lệnh tương ứng.
+Tôi chọn agent `GALGX6B9` và sử dụng File Browser để liệt kê thư mục tại `C:\`. Tôi cũng dùng phiên lab để hiển thị hộp thoại thông báo thử nghiệm trên Windows. Tôi lưu ảnh danh sách thư mục ở E12 và hộp thoại phía client cùng PDF, batch file ở E13.
 
 ![Duyệt thư mục qua agent Empire](../evidence/12-empire-file-browser.png)
 
@@ -117,7 +119,7 @@ File Browser của một agent hiển thị danh sách thư mục tại `C:\`, h
 
 *E13 — Máy Windows hiển thị hộp thoại thông báo bên cạnh tài liệu PDF và `stager` có loại Windows Batch File. Ảnh hỗ trợ xác định loại file; chưa có task Empire tương ứng hoặc cây tiến trình.*
 
-Danh tính hộp thư `labuser02@soclab.test` và tài khoản local thực thi trên Windows được ghi riêng. Các ảnh hỗ trợ xác nhận agent kết nối và duyệt thư mục trong lab, chưa chứng minh quyền quản trị, truy cập mọi file hoặc liên kết ở mức tiến trình với một email chiến dịch cụ thể. Có thể bổ sung log endpoint và lịch sử task có thời gian để đối chiếu.
+Tôi dùng `labuser02@soclab.test` để nhận email, còn agent chạy dưới tài khoản Windows `CLIENT01\phananh2912`. Bằng chứng của tôi ghi nhận kết nối agent và duyệt thư mục từ xa. Tôi chưa ghi nhận quyền nâng cao hoặc thu thập đủ log tiến trình endpoint, lịch sử task để điều tra trọn vẹn chuỗi email đến thực thi; tôi sẽ bổ sung trong giai đoạn phân tích SOC.
 
 ## Kết quả và mức độ xác minh
 
@@ -126,12 +128,12 @@ Danh tính hộp thư `labuser02@soclab.test` và tài khoản local thực thi 
 | Tài khoản AD thử nghiệm | 10 tài khoản đang bật | E01 xác nhận danh sách và trạng thái |
 | Gửi chiến dịch | Email Sent: 10 | E04 xác nhận tổng số trên dashboard; còn thiếu danh sách người nhận |
 | Nhận thư và tải ZIP | Ghi nhận với labuser02 | E05 hỗ trợ xác nhận |
-| Nội dung sau giải nén | Có shortcut, PDF và batch file | E07 và E13; trình tự khởi chạy theo mô tả |
+| Nội dung sau giải nén | Tôi mở mục tài liệu sau khi giải nén ZIP | E07 và E13 có shortcut, PDF và batch file |
 | Sự kiện theo dõi tại thời điểm chụp | 0 lượt mở, click, gửi dữ liệu, báo cáo | E04; số lượt mở được theo dõi khác với thao tác xem thư trong E05 |
-| Hành vi 9 người còn lại | Chưa cung cấp | Chưa kết luận |
+| Hành vi 9 người còn lại | Tôi chưa ghi lại tương tác của các tài khoản này | Chưa kết luận |
 | Phiên Empire | Hai agent PowerShell vừa liên lạc trên CLIENT01 | E10 hiển thị các phiên |
 | Duyệt thư mục từ xa | Có danh sách thư mục C:\ qua agent | E12 hỗ trợ xác nhận khả năng liệt kê thư mục |
-| Hộp thoại thử nghiệm trên Windows | Có ảnh hiển thị hộp thoại | E13; nguồn tạo từ task Empire theo mô tả người thực hiện |
+| Hộp thoại thử nghiệm trên Windows | Tôi hiển thị thông báo qua phiên lab | E13 ghi lại kết quả trên client; chưa đính kèm lịch sử task |
 | Đối chiếu email với tiến trình | Chưa xác nhận bằng telemetry | Cần log endpoint và thời gian phiên/task tương ứng |
 | SOC phát hiện chiến dịch | Chưa xác minh | Cần log hoặc cảnh báo liên quan |
 
